@@ -38,6 +38,14 @@ test('keeps line breaks and backslashes', () => {
   assert.deepEqual(item.summary, ['Une phrase.\nSuite.']);
 });
 
+test('reads a source whose name Horizon escapes', () => {
+  const { groups } = parseDigest(
+    '## Tech\n\n### [A](https://a.example/) ⭐️ 8/10\n\nText.\n\ngoogle\\_news · GeekWire · Sep 23, 14:10\n\n',
+  );
+  assert.deepEqual(groups[0].items[0].source, ['google_news', 'GeekWire', 'Sep 23, 14:10']);
+  assert.deepEqual(groups[0].items[0].summary, ['Text.']);
+});
+
 test('reads decimal scores and second-level headings of older digests', () => {
   const old = parseDigest(
     '# Horizon Daily - 2026-08-12\n\n> From 10 items, 1 important content pieces were selected\n\n---\n\n' +

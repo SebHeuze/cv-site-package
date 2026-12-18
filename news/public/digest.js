@@ -5,7 +5,8 @@
 const FILENAME = /^horizon-(\d{4}-\d{2}-\d{2})-(fr|en)\.md$/;
 const HEADING = /^(?:<a id="[^"]*"><\/a>\n)?#{2,3} (?:\[((?:\\.|[^\\\]])+)\]\((\S+)\)|(.+?)) \u2b50\ufe0f (\S+)\/10$/;
 const BLOCK = /^\*\*「(.+?)」\*\* ([\s\S]+)$/;
-const SOURCE = /^[a-z_]+ · /;
+// Horizon escapes the underscore: `google\_news · GeekWire · Sep 23, 14:10`.
+const SOURCE = /^[a-z_\\]+ · /;
 const DISCUSSION = /^\[.*\]\((\S+)\)$/;
 const REFERENCE = /<li>(?:<a href="([^"]*)">)?(.*?)(?:<\/a>)?<\/li>/g;
 // What the model writes inside its sentences: code, bold, italic. A star next to

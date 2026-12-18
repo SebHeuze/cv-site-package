@@ -10,17 +10,21 @@
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header class="toolbar">
-      <a class="brand" href="https://cv.sebastien.sh">News</a>
-      <nav class="days">
-        <button id="older" type="button">‹</button>
-        <select id="day"></select>
-        <button id="newer" type="button">›</button>
-      </nav>
-      <div class="languages" role="group">
-        <button type="button" data-lang="fr" lang="fr" title="Français">FR</button>
-        <button type="button" data-lang="en" lang="en" title="English">EN</button>
+    <header class="banner">
+      <div class="toolbar">
+        <a class="brand" href="https://cv.sebastien.sh">News</a>
+        <nav class="days">
+          <button id="older" type="button">‹</button>
+          <select id="day"></select>
+          <button id="newer" type="button">›</button>
+        </nav>
+        <div class="languages" role="group">
+          <button type="button" data-lang="fr" lang="fr" title="Français">FR</button>
+          <button type="button" data-lang="en" lang="en" title="English">EN</button>
+        </div>
       </div>
+      <h1 id="date"></h1>
+      <p id="intro"></p>
     </header>
     <main id="content" aria-live="polite"></main>
     <noscript><p class="notice">JavaScript est requis. / JavaScript is required.</p></noscript>
