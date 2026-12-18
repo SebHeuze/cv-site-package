@@ -24,7 +24,7 @@ services:
   #  Kafka 4.2 (KRaft – single broker, no Zookeeper)
   # ──────────────────────────────────────────────
   kafka:
-    image: apache/kafka:4.2.0
+    image: apache/kafka:4.3.1
     container_name: trading-kafka
     ports:
       - "9092:9092"
@@ -55,7 +55,7 @@ services:
   #  Kafka – topic init (run once then exit)
   # ──────────────────────────────────────────────
   kafka-init:
-    image: apache/kafka:4.2.0
+    image: apache/kafka:4.3.1
     container_name: trading-kafka-init
     depends_on:
       kafka:
