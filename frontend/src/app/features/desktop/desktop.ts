@@ -33,6 +33,7 @@ export class Desktop implements OnInit, OnDestroy {
     { id: 'cv-viewer-fr', label: 'CV_Français', icon: 'assets/icons/pdf.svg', component: 'cv-viewer-fr' },
     { id: 'cv-viewer-en', label: 'CV_English', icon: 'assets/icons/pdf.svg', component: 'cv-viewer-en' },
     { id: 'snake-game', label: 'Snake_Game', icon: 'assets/icons/snake.svg', component: 'snake-game' },
+    { id: 'news-reader', label: 'News', icon: 'assets/icons/news.svg', component: 'news-reader' },
     { id: 'system-monitor', label: 'System_Monitor', icon: 'assets/icons/system-monitor.svg', component: 'system-monitor' },
     { id: 'github-package', label: 'GitHub_Package', icon: 'assets/icons/github.svg', url: 'https://github.com/SebHeuze/cv-site-package' },
     { id: 'github-gitops', label: 'GitHub_GitOps', icon: 'assets/icons/github.svg', url: 'https://github.com/SebHeuze/cv-site-gitops' }
@@ -76,6 +77,7 @@ export class Desktop implements OnInit, OnDestroy {
     else if (component === 'cv-viewer-fr') title = 'CV Document (FR)';
     else if (component === 'cv-viewer-en') title = 'Resume (EN)';
     else if (component === 'snake-game') title = 'Snake Game';
+    else if (component === 'news-reader') title = 'News';
     else if (component === 'system-monitor') title = 'System Monitor';
 
     // Calculate cascading position with offset for each new window

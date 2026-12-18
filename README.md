@@ -16,6 +16,7 @@ Binance WebSocket  -->  binance-ingester  -->  Kafka  -->  trading-simulator  --
 |---|---|---|
 | **binance-ingester** | Java 25, Spring Boot, Kafka | Streams live BTC/USDT trades from Binance |
 | **trading-simulator** | Java 25, Spring Boot, JPA, WebSocket | REST API for trade execution and portfolio management |
+| **news** | Static HTML/JS, nginx | Daily news digests written by [Horizon](https://github.com/SebHeuze/Horizon), shown in the desktop's News window and on news.sebastien.sh |
 | **frontend** | Angular 20, lightweight-charts, STOMP | Interactive trading UI with real-time charts |
 
 ## Quick Start
@@ -55,6 +56,16 @@ npm start
 ```
 
 Open http://localhost:4200
+
+### 4. Run the news site (optional)
+
+The site reads `horizon-<date>-<fr|en>.md` files from `/data/summaries`. Set `newsUrl` to `http://localhost:8080` in `frontend/public/assets/config.json` to open it in the News window.
+
+```bash
+cd news
+npm test
+docker build -t cv-site-news . && docker run --rm -p 8080:8080 -v /path/to/summaries:/data/summaries:ro cv-site-news
+```
 
 ## CI/CD
 

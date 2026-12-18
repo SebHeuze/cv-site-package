@@ -1,4 +1,5 @@
 {
   "grafanaPublicDashboardUrl": "https://your-grafana-instance/public-dashboards/YOUR_DASHBOARD_TOKEN",
+  "newsUrl": "https://your-news-domain",
   "apiBaseUrl": "https://your-api-domain"
 }
