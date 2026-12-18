@@ -1,0 +1,10 @@
+<div class="news-reader">
+  @if (newsUrl) {
+    @if (isLoading()) {
+      <p class="message">Loading news...</p>
+    }
+    <iframe [src]="newsUrl" (load)="isLoading.set(false)" title="News"></iframe>
+  } @else {
+    <p class="message">The news site is not configured in this environment.</p>
+  }
+</div>

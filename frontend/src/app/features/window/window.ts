@@ -5,11 +5,12 @@ import { CvTerminal } from '../cv-terminal/cv-terminal';
 import { TradingGame } from '../trading-game/trading-game';
 import { CvViewer } from '../cv-viewer/cv-viewer';
 import { SnakeGame } from '../snake-game/snake-game';
+import { NewsReader } from '../news-reader/news-reader';
 import { SystemMonitor } from '../system-monitor/system-monitor';
 
 @Component({
   selector: 'app-window',
-  imports: [CvTerminal, TradingGame, CvViewer, SnakeGame, SystemMonitor],
+  imports: [CvTerminal, TradingGame, CvViewer, SnakeGame, NewsReader, SystemMonitor],
   templateUrl: './window.html',
   styleUrl: './window.scss',
 })

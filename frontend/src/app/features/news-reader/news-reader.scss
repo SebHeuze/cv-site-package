@@ -1,0 +1,24 @@
+.news-reader {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: #1e1e1e;
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #b4b4b4;
+  font-size: 14px;
+}

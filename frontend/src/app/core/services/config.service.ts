@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 export interface AppConfig {
   grafanaPublicDashboardUrl: string;
+  newsUrl: string;
   apiBaseUrl: string;
   umamiUrl: string;
   umamiWebsiteId: string;
@@ -22,6 +23,7 @@ export class ConfigService {
    */
   private readonly defaults: AppConfig = {
     grafanaPublicDashboardUrl: '',
+    newsUrl: '',
     apiBaseUrl: '',
     umamiUrl: '',
     umamiWebsiteId: '',

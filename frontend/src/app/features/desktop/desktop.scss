@@ -194,9 +194,11 @@
 .desktop-icons {
   position: absolute;
   top: 16px;
+  bottom: 16px;
   left: 16px;
   display: flex;
-  flex-direction: column;
+  flex-flow: column wrap;
+  align-content: flex-start;
   gap: 24px;
   z-index: 1;
 
