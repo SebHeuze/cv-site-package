@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { listDays, parseDigest, plainText, safeUrl } from '../public/digest.js';
+import { inlineParts, listDays, parseDigest, plainText, safeUrl } from '../public/digest.js';
 
 // Rendered by Horizon's DailySummarizer, not written by hand.
 const digest = parseDigest(readFileSync(new URL('digest.md', import.meta.url), 'utf8'));
@@ -61,6 +61,28 @@ test('only http links survive', () => {
 
 test('entities are decoded once', () => {
   assert.equal(plainText('&amp;lt; &\\#x27;'), "&lt; '");
+});
+
+test('reads bold, italic and code inside a sentence', () => {
+  assert.deepEqual(inlineParts('Un **contournement** de `authNotes`, *encore*.'), [
+    'Un ',
+    ['strong', ['contournement']],
+    ' de ',
+    ['code', ['authNotes']],
+    ', ',
+    ['em', ['encore']],
+    '.',
+  ]);
+  assert.deepEqual(inlineParts('**le `sync` de *Neuron***'), [
+    ['strong', ['le ', ['code', ['sync']], ' de ', ['em', ['Neuron']]]],
+  ]);
+  assert.deepEqual(inlineParts('`**kwargs`'), [['code', ['**kwargs']]]);
+});
+
+test('leaves operators, bullets and unmatched marks alone', () => {
+  for (const text of ['2**3 et 2**4', 'a*b et c*d', 'a ** b ** c', '* un\n* deux', 'un **gras non fermé', 'un ` seul']) {
+    assert.deepEqual(inlineParts(text), [text]);
+  }
 });
 
 test('lists days newest first with their languages', () => {
