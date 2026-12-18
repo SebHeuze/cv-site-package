@@ -10,7 +10,11 @@ const TEXTS = {
     day: 'Choisir un jour',
     language: 'Langue',
     intro: (selected, analyzed) => `${selected} articles retenus sur ${analyzed} analysés`,
-    more: 'En savoir plus',
+    read: "Lire l'article",
+    unfold: 'Tout déplier',
+    fold: 'Tout replier',
+    // Horizon leaves this section name in English.
+    groups: { 'Technology Blog': 'Blogs techniques' },
     references: 'Références',
     discussion: 'Discussion',
     score: 'Note',
@@ -26,7 +30,10 @@ const TEXTS = {
     day: 'Pick a day',
     language: 'Language',
     intro: (selected, analyzed) => `${selected} stories selected out of ${analyzed}`,
-    more: 'Read more',
+    read: 'Read the article',
+    unfold: 'Unfold all',
+    fold: 'Fold all',
+    groups: {},
     references: 'References',
     discussion: 'Discussion',
     score: 'Score',
@@ -39,6 +46,8 @@ const TEXTS = {
 
 const element = (id) => document.getElementById(id);
 const content = element('content');
+const heading = element('date');
+const intro = element('intro');
 const select = element('day');
 const digests = new Map();
 let days = [];
@@ -66,74 +75,105 @@ const inline = (parts) =>
 const formatted = (text) => inline(inlineParts(text));
 const paragraphs = (texts) => texts.map((text) => node('p', {}, formatted(text)));
 
+// Names of the sources whose second part is an author, not a publication.
+const PLATFORMS = { hackernews: 'Hacker News', github: 'GitHub' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "rss · Lobsters · Aug 16, 20:52" as "Lobsters · 16 août, 20:52". */
+function sourceLabel(source) {
+  if (source.length < 3) return source.join(' · ');
+  const name = PLATFORMS[source[0]] ?? source[1];
+  const [, month, day, time] = /^([A-Z][a-z]{2}) (\d{1,2}), (\d\d:\d\d)$/.exec(source.at(-1)) ?? [];
+  const index = MONTHS.indexOf(month);
+  if (index < 0) return `${name} · ${source.at(-1)}`;
+  // The digest gives no year; it does not show, only 29 February needs the right one.
+  const date = [state.date.slice(0, 4), String(index + 1).padStart(2, '0'), day.padStart(2, '0')].join('-');
+  return `${name} · ${formatDate(date, { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
+const tier = (score) => (score >= 9 ? 'high' : score === 8 ? 'good' : score === 7 ? 'mid' : 'low');
+
+/** One title of the list; its story unfolds right below. */
 function renderItem(item, texts) {
-  const source = item.source.join(' · ');
-  const hasMore = item.blocks.length || item.references.length;
   return node(
-    'article',
+    'li',
     {},
     node(
-      'h3',
+      'details',
       {},
-      link(item.url, formatted(item.title)),
-      item.score != null &&
-        node('span', { class: 'score', title: `${texts.score} ${item.score}/10` }, `${item.score}/10`),
+      node(
+        'summary',
+        {},
+        node(
+          'span',
+          { class: 'title' },
+          formatted(item.title),
+          item.score != null && [
+            // No-break space: the score never starts a line on its own.
+            '\u00a0',
+            node('span', { class: 'score', 'data-tier': tier(item.score), title: `${texts.score} ${item.score}/10` }, item.score),
+          ],
+        ),
+      ),
+      node(
+        'div',
+        { class: 'story' },
+        node(
+          'p',
+          { class: 'source' },
+          sourceLabel(item.source),
+          item.discussionUrl && [item.source.length ? ' · ' : '', link(item.discussionUrl, texts.discussion)],
+        ),
+        paragraphs(item.summary),
+        item.blocks.map((block) => [node('h3', {}, formatted(block.title)), ...paragraphs(block.paragraphs)]).flat(),
+        item.references.length
+          ? [
+              node('h3', {}, texts.references),
+              node('ul', {}, item.references.map(({ url, title }) => node('li', {}, link(url, title)))),
+            ]
+          : null,
+        item.tags.length
+          ? node('ul', { class: 'tags' }, item.tags.map((tag) => node('li', {}, `#${tag}`)))
+          : null,
+        item.url ? node('p', {}, node('a', { class: 'read', href: item.url, target: '_blank', rel: 'noopener noreferrer' }, texts.read)) : null,
+      ),
     ),
-    node(
-      'p',
-      { class: 'source' },
-      source,
-      item.discussionUrl && [' · ', link(item.discussionUrl, texts.discussion)],
-    ),
-    paragraphs(item.summary),
-    hasMore
-      ? node(
-          'details',
-          {},
-          node('summary', {}, texts.more),
-          item.blocks.map((block) => [node('h4', {}, formatted(block.title)), ...paragraphs(block.paragraphs)]).flat(),
-          item.references.length
-            ? [
-                node('h4', {}, texts.references),
-                node('ul', {}, item.references.map(({ url, title }) => node('li', {}, link(url, title)))),
-              ]
-            : null,
-        )
-      : null,
-    item.tags.length
-      ? node('ul', { class: 'tags' }, item.tags.map((tag) => node('li', {}, `#${tag}`)))
-      : null,
   );
+}
+
+const stories = () => [...content.querySelectorAll('details')];
+const allOpen = () => stories().every((story) => story.open);
+
+/** Unfolds every story, or folds them all once they are all open. */
+function toggleAll(texts) {
+  const button = node('button', { type: 'button', class: 'toggle-all' }, texts.unfold);
+  button.addEventListener('click', () => {
+    const open = !allOpen();
+    for (const story of stories()) story.open = open;
+  });
+  return button;
 }
 
 function renderDigest(digest, language) {
   const texts = TEXTS[state.language];
-  const selected = digest.groups.reduce((total, group) => total + group.items.length, 0);
-  const result = [node('h1', {}, longDate(state.date))];
+  const groups = digest.groups.filter((group) => group.items.length);
+  const selected = groups.reduce((total, group) => total + group.items.length, 0);
+  const result = [];
   if (language !== state.language) result.push(node('p', { class: 'notice' }, texts.fallback));
   if (!selected) return [...result, node('p', { class: 'notice' }, texts.quiet)];
 
-  if (digest.analyzed) result.push(node('p', { class: 'intro' }, texts.intro(selected, digest.analyzed)));
-  const named = digest.groups.filter((group) => group.items.length);
-  if (named.length > 1) {
-    result.push(
-      node(
-        'nav',
-        { class: 'groups' },
-        named.map((group, index) => node('a', { href: `#group-${index}` }, `${group.name} (${group.items.length})`)),
-      ),
-    );
-  }
-  named.forEach((group, index) => {
+  if (digest.analyzed) intro.textContent = texts.intro(selected, digest.analyzed);
+  result.push(toggleAll(texts));
+  for (const group of groups) {
     result.push(
       node(
         'section',
-        { id: `group-${index}`, lang: language },
-        group.name ? node('h2', {}, group.name) : null,
-        group.items.map((item) => renderItem(item, texts)),
+        { lang: language },
+        group.name ? node('h2', {}, texts.groups[group.name] ?? group.name) : null,
+        node('ol', {}, group.items.map((item) => renderItem(item, texts))),
       ),
     );
-  });
+  }
   return result;
 }
 
@@ -148,6 +188,8 @@ function renderToolbar() {
   const texts = TEXTS[state.language];
   document.documentElement.lang = state.language;
   document.title = state.date ? `${texts.title} — ${longDate(state.date)}` : texts.title;
+
+  heading.textContent = state.date ? longDate(state.date) : texts.title;
 
   const months = new Map();
   for (const { date } of days) {
@@ -198,13 +240,17 @@ async function render() {
   const current = ++request;
   const day = days.find(({ date }) => date === state.date);
   if (!day) {
+    intro.textContent = '';
     content.replaceChildren(node('p', { class: 'notice' }, TEXTS[state.language].none));
     return;
   }
   const language = day.languages.includes(state.language) ? state.language : day.languages[0];
   let children;
   try {
-    children = renderDigest(await loadDigest(day.date, language), language);
+    const digest = await loadDigest(day.date, language);
+    if (current !== request) return;
+    intro.textContent = '';
+    children = renderDigest(digest, language);
   } catch (error) {
     console.error(error);
     children = [node('p', { class: 'notice' }, TEXTS[state.language].failed)];
@@ -256,6 +302,16 @@ async function start() {
   for (const button of document.querySelectorAll('[data-lang]')) {
     button.addEventListener('click', () => navigate({ language: button.dataset.lang }));
   }
+  // `toggle` does not bubble: caught on its way down to the story.
+  content.addEventListener(
+    'toggle',
+    () => {
+      const texts = TEXTS[state.language];
+      const button = content.querySelector('.toggle-all');
+      if (button) button.textContent = allOpen() ? texts.fold : texts.unfold;
+    },
+    true,
+  );
   addEventListener('popstate', () => {
     readLocation();
     render();
