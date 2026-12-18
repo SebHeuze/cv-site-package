@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 import { createChart, IChartApi, Time, ColorType, ISeriesApi, CandlestickData, CandlestickSeries } from 'lightweight-charts';
 import { WebsocketService } from '../../../core/services/websocket.service';
@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
   selector: 'app-price-chart',
   imports: [],
   templateUrl: './price-chart.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './price-chart.scss',
 })
 export class PriceChart implements OnInit, OnDestroy {

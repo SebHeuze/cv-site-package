@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 import { DesktopWindow } from '../desktop/desktop';
 import { CvTerminal } from '../cv-terminal/cv-terminal';
@@ -12,6 +12,7 @@ import { SystemMonitor } from '../system-monitor/system-monitor';
   selector: 'app-window',
   imports: [CvTerminal, TradingGame, CvViewer, SnakeGame, NewsReader, SystemMonitor],
   templateUrl: './window.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './window.scss',
 })
 export class Window implements AfterViewInit, OnDestroy {

@@ -17,7 +17,7 @@ Binance WebSocket  -->  binance-ingester  -->  Kafka  -->  trading-simulator  --
 | **binance-ingester** | Java 25, Spring Boot, Kafka | Streams live BTC/USDT trades from Binance |
 | **trading-simulator** | Java 25, Spring Boot, JPA, WebSocket | REST API for trade execution and portfolio management |
 | **news** | Static HTML/JS, nginx | Daily news digests written by [Horizon](https://github.com/SebHeuze/Horizon), shown in the desktop's News window and on news.sebastien.sh |
-| **frontend** | Angular 20, lightweight-charts, STOMP | Interactive trading UI with real-time charts |
+| **frontend** | Angular 22, lightweight-charts, STOMP | Interactive trading UI with real-time charts |
 
 ## Quick Start
 
@@ -25,7 +25,7 @@ Binance WebSocket  -->  binance-ingester  -->  Kafka  -->  trading-simulator  --
 - Docker & Docker Compose
 - Java 25+ (Temurin)
 - Maven 3.9+
-- Node.js 20+
+- Node.js 22.22+ or 24.15+
 
 ### 1. Start infrastructure
 

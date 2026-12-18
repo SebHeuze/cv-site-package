@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Portfolio } from '../../../core/models/portfolio.model';
 
@@ -6,6 +6,7 @@ import { Portfolio } from '../../../core/models/portfolio.model';
   selector: 'app-portfolio-display',
   imports: [CommonModule],
   templateUrl: './portfolio-display.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './portfolio-display.scss',
 })
 export class PortfolioDisplay {

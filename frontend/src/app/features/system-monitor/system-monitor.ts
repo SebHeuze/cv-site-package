@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ConfigService } from '../../core/services/config.service';
@@ -7,6 +7,7 @@ import { ConfigService } from '../../core/services/config.service';
   selector: 'app-system-monitor',
   imports: [],
   templateUrl: './system-monitor.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './system-monitor.scss',
 })
 export class SystemMonitor {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 
 
 interface Point {
@@ -13,6 +13,7 @@ type GameState = 'start' | 'playing' | 'gameover';
   selector: 'app-snake-game',
   imports: [],
   templateUrl: './snake-game.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './snake-game.scss',
 })
 export class SnakeGame implements AfterViewInit, OnDestroy {

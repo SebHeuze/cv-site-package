@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -14,6 +14,7 @@ interface TerminalLine {
   selector: 'app-cv-terminal',
   imports: [FormsModule],
   templateUrl: './cv-terminal.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cv-terminal.scss',
 })
 export class CvTerminal implements OnInit, AfterViewInit {
