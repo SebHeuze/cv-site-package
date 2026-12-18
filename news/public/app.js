@@ -1,4 +1,4 @@
-import { listDays, parseDigest } from './digest.js';
+import { inlineParts, listDays, parseDigest } from './digest.js';
 
 const LANGUAGES = ['fr', 'en'];
 const STORAGE_KEY = 'news-language';
@@ -61,7 +61,10 @@ function link(url, ...children) {
     : node('span', {}, ...children);
 }
 
-const paragraphs = (texts) => texts.map((text) => node('p', {}, text));
+const inline = (parts) =>
+  parts.map((part) => (typeof part === 'string' ? part : node(part[0], {}, inline(part[1]))));
+const formatted = (text) => inline(inlineParts(text));
+const paragraphs = (texts) => texts.map((text) => node('p', {}, formatted(text)));
 
 function renderItem(item, texts) {
   const source = item.source.join(' · ');
@@ -72,7 +75,7 @@ function renderItem(item, texts) {
     node(
       'h3',
       {},
-      link(item.url, item.title),
+      link(item.url, formatted(item.title)),
       item.score != null &&
         node('span', { class: 'score', title: `${texts.score} ${item.score}/10` }, `${item.score}/10`),
     ),
@@ -88,7 +91,7 @@ function renderItem(item, texts) {
           'details',
           {},
           node('summary', {}, texts.more),
-          item.blocks.map((block) => [node('h4', {}, block.title), ...paragraphs(block.paragraphs)]).flat(),
+          item.blocks.map((block) => [node('h4', {}, formatted(block.title)), ...paragraphs(block.paragraphs)]).flat(),
           item.references.length
             ? [
                 node('h4', {}, texts.references),

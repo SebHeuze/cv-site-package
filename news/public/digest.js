@@ -8,6 +8,16 @@ const BLOCK = /^\*\*「(.+?)」\*\* ([\s\S]+)$/;
 const SOURCE = /^[a-z_]+ · /;
 const DISCUSSION = /^\[.*\]\((\S+)\)$/;
 const REFERENCE = /<li>(?:<a href="([^"]*)">)?(.*?)(?:<\/a>)?<\/li>/g;
+// What the model writes inside its sentences: code, bold, italic. A star next to
+// a letter or a digit on its outer side is an operator (2**3), not a mark.
+const INLINE = new RegExp(
+  [
+    '`([^`\\n]+)`',
+    '(?<![\\p{L}\\p{N}*])\\*\\*(?!\\s)((?:`[^`\\n]+`|\\*(?![\\s*])[^*\\n]*\\*|[^*`\\n])+)(?<!\\s)\\*\\*(?![\\p{L}\\p{N}*])',
+    '(?<![\\p{L}\\p{N}*])\\*(?![\\s*])((?:`[^`\\n]+`|[^*`\\n])+)(?<!\\s)\\*(?![\\p{L}\\p{N}*])',
+  ].join('|'),
+  'gu',
+);
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#x27;': "'" };
 
 function decodeEntities(text) {
@@ -19,6 +29,21 @@ export function plainText(text) {
   return decodeEntities(
     text.replace(/^( {0,3})\\(?=\d+[.)] )/gm, '$1').replace(/\\([\\`*_{}[\]()<>#!|+-])/g, '$1'),
   );
+}
+
+/** Splits a text into strings and [tag, parts] pairs, tag being code, strong or em. */
+export function inlineParts(text) {
+  const parts = [];
+  let end = 0;
+  for (const match of text.matchAll(INLINE)) {
+    const [whole, code, strong, em] = match;
+    if (match.index > end) parts.push(text.slice(end, match.index));
+    if (code) parts.push(['code', [code]]);
+    else parts.push(strong ? ['strong', inlineParts(strong)] : ['em', inlineParts(em)]);
+    end = match.index + whole.length;
+  }
+  if (end < text.length) parts.push(text.slice(end));
+  return parts;
 }
 
 /** An http(s) URL, or null: nothing else becomes a link. */
