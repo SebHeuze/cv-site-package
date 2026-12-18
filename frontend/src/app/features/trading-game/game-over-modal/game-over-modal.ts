@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 
 
 @Component({
   selector: 'app-game-over-modal',
   imports: [],
   templateUrl: './game-over-modal.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './game-over-modal.scss',
 })
 export class GameOverModal {

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
@@ -14,6 +14,7 @@ import { GameSession } from '../../core/models/game-session.model';
   selector: 'app-trading-game',
   imports: [CommonModule, FormsModule, PriceChart, PortfolioDisplay, GameOverModal, TradeFeed],
   templateUrl: './trading-game.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trading-game.scss',
 })
 export class TradingGame implements OnInit, OnDestroy {

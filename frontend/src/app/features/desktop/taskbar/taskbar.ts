@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 import { DesktopWindow } from '../desktop';
 
@@ -6,6 +6,7 @@ import { DesktopWindow } from '../desktop';
   selector: 'app-taskbar',
   imports: [],
   templateUrl: './taskbar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './taskbar.scss',
 })
 export class Taskbar implements OnDestroy {

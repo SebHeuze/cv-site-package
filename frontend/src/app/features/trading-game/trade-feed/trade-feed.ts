@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { WebsocketService } from '../../../core/services/websocket.service';
@@ -8,6 +8,7 @@ import { TradeTick } from '../../../core/models/trade-tick.model';
   selector: 'app-trade-feed',
   imports: [CommonModule],
   templateUrl: './trade-feed.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './trade-feed.scss',
 })
 export class TradeFeed implements OnInit, OnDestroy {

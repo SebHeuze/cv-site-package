@@ -11,15 +11,20 @@ updates:
     labels:
       - "dependencies"
       - "frontend"
+    # TypeScript suit Angular : chaque version d'@angular/build n'accepte qu'une
+    # plage de versions de TypeScript.
     groups:
       angular:
         patterns:
           - "@angular/*"
-    ignore:
-      # TypeScript 6 nécessite @angular/build >= 22 (encore en RC).
-      # À retirer quand Angular 22 stable sera adopté.
-      - dependency-name: "typescript"
-        update-types: ["version-update:semver-major"]
+          - "typescript"
+      # Sans `applies-to`, un groupe ignore les mises à jour de sécurité :
+      # elles arriveraient en PR partielles, au build cassé.
+      angular-security:
+        applies-to: security-updates
+        patterns:
+          - "@angular/*"
+          - "typescript"
 
   # Backend – binance-ingester (Maven)
   - package-ecosystem: "maven"
@@ -54,8 +59,23 @@ updates:
       - "dependencies"
       - "ci"
 
-  # Docker (docker-compose)
+  # Docker (images de base des Dockerfile)
   - package-ecosystem: "docker"
+    directories:
+      - "/frontend"
+      - "/news"
+      - "/backend/binance-ingester"
+      - "/backend/trading-simulator"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "docker"
+
+  # Docker Compose (infrastructure de développement)
+  - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:
       interval: "weekly"

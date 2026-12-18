@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Window } from '../window/window';
 import { DesktopIcon } from './desktop-icon/desktop-icon';
@@ -18,6 +18,7 @@ export interface DesktopWindow {
   selector: 'app-desktop',
   imports: [CommonModule, Window, DesktopIcon],
   templateUrl: './desktop.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './desktop.scss',
 })
 export class Desktop implements OnInit, OnDestroy {

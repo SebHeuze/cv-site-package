@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
@@ -6,6 +6,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   selector: 'app-cv-viewer',
   imports: [],
   templateUrl: './cv-viewer.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './cv-viewer.scss',
 })
 export class CvViewer implements OnInit {
