@@ -4,7 +4,7 @@ services:
   #  PostgreSQL
   # ──────────────────────────────────────────────
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     container_name: trading-postgres
     ports:
       - "5432:5432"
