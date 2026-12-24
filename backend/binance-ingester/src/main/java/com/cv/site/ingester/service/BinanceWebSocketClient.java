@@ -39,6 +39,7 @@ public class BinanceWebSocketClient extends WebSocketListener {
     private final AtomicLong lastMessageTime = new AtomicLong(0);
     private final AtomicInteger connectionStatus = new AtomicInteger(0); // 0=disconnected, 1=connected
     private final AtomicBoolean isReconnecting = new AtomicBoolean(false);
+    private volatile boolean shuttingDown = false;
 
     private final Counter messagesReceivedCounter;
     private final Counter reconnectionCounter;
@@ -102,6 +103,7 @@ public class BinanceWebSocketClient extends WebSocketListener {
     @PreDestroy
     public void disconnect() {
         log.info("Disconnecting from Binance WebSocket");
+        shuttingDown = true;
         if (webSocket != null) {
             webSocket.close(1000, "Application shutdown");
         }
@@ -171,6 +173,10 @@ public class BinanceWebSocketClient extends WebSocketListener {
     }
 
     private void reconnect() {
+        if (shuttingDown) {
+            return;
+        }
+
         // Prevent multiple concurrent reconnection attempts
         if (!isReconnecting.compareAndSet(false, true)) {
             log.debug("Reconnection already in progress, skipping duplicate attempt");
@@ -195,7 +201,13 @@ public class BinanceWebSocketClient extends WebSocketListener {
         Thread.ofVirtual().start(() -> {
             try {
                 Thread.sleep(reconnectDelayMs);
-                connect();
+                // Release the guard before connecting: if this attempt fails too,
+                // onFailure must be able to schedule the next one. Releasing it only
+                // in onOpen left the client stuck after a single failed retry.
+                isReconnecting.set(false);
+                if (!shuttingDown) {
+                    connect();
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 log.error("Reconnection interrupted", e);
